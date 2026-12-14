@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Earth's Internal Layers &amp; Human Disruption — Interactive 3D Model</title>
+  <meta name="description" content="Interactive 3D AP Environmental Science model of Earth's internal layers, mantle convection, plate tectonics, magnetic field, and human disruption on the upper crust." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Earth's Internal Layers &amp; Human Disruption — Interactive 3D Model" />
+  <meta property="og:description" content="Explore, disassemble, and zoom into Earth's internal layers, plate boundaries, mantle convection, and an interactive upper-crust human impact &amp; solutions simulator. APES Project by Jihoo Noh." />
+  <meta name="theme-color" content="#050914" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231d4ed8'/%3E%3Cpath d='M32 32 L32 2 A30 30 0 0 1 62 32 Z' fill='%23c23616'/%3E%3Cpath d='M32 32 L32 14 A18 18 0 0 1 50 32 Z' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23fde047'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- WebGL 3D Canvas -->
+    <canvas id="scene-canvas" aria-label="Interactive 3D Earth Model"></canvas>
+
+    <!-- 3D Projected Labels Layer + SVG Leader Lines -->
+    <svg id="labels-svg" aria-hidden="true"></svg>
+    <div id="labels-layer" aria-hidden="false"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="top-bar" role="banner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">APES</div>
+        <div class="brand-text">
+          <h1>Earth's Internal Layers &amp; Human Disruption</h1>
+          <p class="subtitle">Interactive 3D Geosphere Model · Jihoo Noh</p>
+        </div>
+      </div>
+
+      <nav class="scene-tabs" role="tablist" aria-label="Model Views">
+        <button
+          id="tab-earth"
+          class="tab-btn active"
+          role="tab"
+          aria-selected="true"
+          data-scene="earth"
+        >
+          <span class="tab-dot earth-dot" aria-hidden="true"></span>
+          1. Earth Interior &amp; Plate Tectonics
+        </button>
+        <button
+          id="tab-impact"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-scene="impact"
+        >
+          <span class="tab-dot impact-dot" aria-hidden="true"></span>
+          2. Upper Crust: Human Impact &amp; Solutions
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btn-tour" class="primary-pill" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          Guided Tour
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Controls Panel -->
+    <aside id="controls-panel" class="glass-panel left-panel" aria-label="3D Model Controls">
+      <div class="panel-header">
+        <h2 id="controls-title">Model Controls</h2>
+        <button id="btn-collapse-left" class="icon-btn" type="button" aria-label="Collapse controls panel" title="Hide / Show panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div id="controls-body" class="panel-body">
+        <!-- SCENE 1 CONTROLS: EARTH INTERIOR -->
+        <div id="earth-controls">
+          <section class="control-group">
+            <div class="control-label-row">
+              <label for="explode-slider">Disassemble / Explode</label>
+              <output id="explode-value" for="explode-slider">0%</output>
+            </div>
+            <input
+              type="range"
+              id="explode-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              aria-valuetext="0% assembled"
+            />
+            <div class="btn-row three-col">
+              <button type="button" class="mini-btn active" data-explode="0">Assemble</button>
+              <button type="button" class="mini-btn" data-explode="50">Split Half</button>
+              <button type="button" class="mini-btn" data-explode="100">Explode All</button>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <span class="group-heading">Cutaway View</span>
+            <div class="segmented-control" role="group" aria-label="Cutaway View">
+              <button type="button" class="seg-btn active" data-cutaway="quarter">90° Slice</button>
+              <button type="button" class="seg-btn" data-cutaway="half">180° Half</button>
+              <button type="button" class="seg-btn" data-cutaway="full">Full Globe</button>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <span class="group-heading">Layer Classification</span>
+            <div class="segmented-control" role="group" aria-label="Layer Classification">
+              <button type="button" class="seg-btn active" data-classification="chemical">Chemical</button>
+              <button type="button" class="seg-btn" data-classification="mechanical">Mechanical</button>
+            </div>
+            <p id="classification-note" class="helper-text">
+              Shows composition: Crust (1%), Mantle (84%), Outer &amp; Inner Core (15%).
+            </p>
+          </section>
+
+          <section class="control-group">
+            <span class="group-heading">Processes &amp; Overlays</span>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <input type="checkbox" id="toggle-convection" checked />
+                <span class="toggle-box" aria-hidden="true"></span>
+                <span>Mantle Convection Currents</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="toggle-tectonics" checked />
+                <span class="toggle-box" aria-hidden="true"></span>
+                <span>Plate Boundaries &amp; Hotspot</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="toggle-magnetic" />
+                <span class="toggle-box" aria-hidden="true"></span>
+                <span>Magnetic Field &amp; Solar Wind</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="toggle-labels" checked />
+                <span class="toggle-box" aria-hidden="true"></span>
+                <span>3D Vocabulary Labels</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <span class="group-heading">Focus &amp; Zoom to Layer</span>
+            <div class="layer-quick-grid" id="layer-focus-list"></div>
+          </section>
+        </div>
+
+        <!-- SCENE 2 CONTROLS: HUMAN IMPACT & SOLUTIONS -->
+        <div id="impact-controls" hidden>
+          <section class="control-group">
+            <span class="group-heading">Human Disruptions</span>
+
+            <div class="slider-block">
+              <div class="control-label-row">
+                <label for="pumping-slider">Groundwater Extraction</label>
+                <output id="pumping-value" for="pumping-slider">65%</output>
+              </div>
+              <input
+                type="range"
+                id="pumping-slider"
+                min="0"
+                max="100"
+                step="1"
+                value="65"
+                aria-valuetext="65% groundwater pumping rate"
+              />
+              <p class="helper-text">Pumping faster than rainfall recharge drops pore pressure and compacts the aquifer.</p>
+            </div>
+
+            <div class="slider-block">
+              <div class="control-label-row">
+                <label for="mining-slider">Surface &amp; Deep Mining</label>
+                <output id="mining-value" for="mining-slider">65%</output>
+              </div>
+              <input
+                type="range"
+                id="mining-slider"
+                min="0"
+                max="100"
+                step="1"
+                value="65"
+                aria-valuetext="65% mining intensity"
+              />
+              <p class="helper-text">Removes topsoil, exposes sulfur rock, and triggers erosion and acid mine drainage.</p>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <span class="group-heading">Engineering &amp; Policy Solutions</span>
+            <div class="toggle-list">
+              <label class="toggle-item solution-toggle">
+                <input type="checkbox" id="toggle-recharge" />
+                <span class="toggle-box" aria-hidden="true"></span>
+                <span>Managed Aquifer Recharge</span>
+              </label>
+              <label class="toggle-item solution-toggle">
+                <input type="checkbox" id="toggle-reclamation" />
+                <span class="toggle-box" aria-hidden="true"></span>
+                <span>Mine Reclamation &amp; Limestone</span>
+              </label>
+              <label class="toggle-item solution-toggle">
+                <input type="checkbox" id="toggle-recycling" />
+                <span class="toggle-box" aria-hidden="true"></span>
+                <span>Metal &amp; E-Waste Recycling</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="toggle-impact-labels" checked />
+                <span class="toggle-box" aria-hidden="true"></span>
+                <span>3D Vocabulary Labels</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <span class="group-heading">Quick Presets</span>
+            <div class="btn-row three-col">
+              <button type="button" class="mini-btn" id="preset-natural">Natural</button>
+              <button type="button" class="mini-btn active" id="preset-disrupted">Disrupted</button>
+              <button type="button" class="mini-btn" id="preset-restored">Restored</button>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <span class="group-heading">Live Environmental Metrics</span>
+            <div class="metrics-grid" id="impact-metrics">
+              <div class="metric-card">
+                <span class="metric-label">Land Subsidence</span>
+                <strong id="metric-subsidence" class="metric-val warn">-6.5 ft</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Stream pH</span>
+                <strong id="metric-ph" class="metric-val danger">4.2 pH</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Aquifer Pressure</span>
+                <strong id="metric-pressure" class="metric-val warn">35%</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Biodiversity</span>
+                <strong id="metric-biodiversity" class="metric-val danger">46%</strong>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Inspector & Legend Panel -->
+    <aside id="info-panel" class="glass-panel right-panel" aria-label="Information and Legend">
+      <div class="right-panel-top">
+        <div class="panel-tabs" role="tablist" aria-label="Info Tabs">
+          <button type="button" class="panel-tab active" data-info-tab="inspector" role="tab" aria-selected="true">Inspector</button>
+          <button type="button" class="panel-tab" data-info-tab="legend" role="tab" aria-selected="false">Legend / Key</button>
+          <button type="button" class="panel-tab" data-info-tab="sources" role="tab" aria-selected="false">Sources</button>
+        </div>
+        <button id="btn-collapse-right" class="icon-btn right-collapse-btn" type="button" aria-label="Collapse info panel" title="Hide / Show info panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="panel-body">
+        <div id="tab-pane-inspector" class="info-pane"></div>
+        <div id="tab-pane-legend" class="info-pane" hidden></div>
+        <div id="tab-pane-sources" class="info-pane" hidden></div>
+      </div>
+    </aside>
+
+    <!-- Guided Tour Banner -->
+    <div id="tour-banner" class="glass-panel tour-banner" hidden role="region" aria-label="Guided Presentation Tour">
+      <div class="tour-header">
+        <span id="tour-step-badge" class="tour-badge">Step 1 of 6</span>
+        <h3 id="tour-title">Earth's Internal Structure</h3>
+        <button id="btn-tour-close" class="icon-btn" type="button" aria-label="Close guided tour">✕</button>
+      </div>
+      <p id="tour-description"></p>
+      <div class="tour-footer">
+        <button id="btn-tour-prev" class="mini-btn" type="button">← Previous</button>
+        <div id="tour-dots" class="tour-dots" aria-hidden="true"></div>
+        <button id="btn-tour-next" class="primary-pill small" type="button">Next →</button>
+      </div>
+    </div>
+
+    <!-- Bottom Camera & Trackpad Toolbar -->
+    <div class="bottom-bar" role="toolbar" aria-label="Camera Controls">
+      <div class="gesture-hint" aria-label="Trackpad controls">
+        <span><strong>Drag</strong> Rotate</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span><strong>Pinch / Scroll</strong> Zoom</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span><strong>Shift + Drag</strong> Pan</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span><strong>Click</strong> Inspect</span>
+      </div>
+      <div class="camera-controls">
+        <button id="btn-zoom-in" class="cam-btn" type="button" title="Zoom In" aria-label="Zoom In">+</button>
+        <button id="btn-zoom-out" class="cam-btn" type="button" title="Zoom Out" aria-label="Zoom Out">−</button>
+        <button id="btn-autorotate" class="cam-btn" type="button" title="Toggle Auto-Rotate" aria-label="Toggle Auto-Rotate" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
+        <button id="btn-reset-cam" class="cam-btn text-btn" type="button" title="Reset Camera View">Reset View</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
